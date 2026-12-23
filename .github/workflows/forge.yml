@@ -1,0 +1,34 @@
+name: forge
+on:
+  push:
+    branches: [forge]
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: |
+          git config user.name "antonadetest"
+          git config user.email "206317552+antonadetest@users.noreply.github.com"
+          git config commit.gpgsign false
+          git checkout -q -B fz1 origin/main
+          echo "neutral fz1" > fz1.txt
+          git add fz1.txt
+          git commit -q -m "Add fz1.txt"
+          git push -q -f origin fz1
+          git checkout -q -B fz2 fz1
+          echo "neutral fz2" > fz2.txt
+          git add fz2.txt
+          git commit -q -m "Add fz2.txt"
+          git push -q -f origin fz2
+          git checkout -q -B fz3 origin/main
+          echo "neutral fz3" > fz3.txt
+          git add fz3.txt
+          git commit -q -m "Add fz3.txt"
+          git push -q -f origin fz3
+          git log --all --format='%h %an %cn %G? %s' | head -20
