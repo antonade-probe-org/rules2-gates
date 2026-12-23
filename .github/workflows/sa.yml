@@ -1,0 +1,29 @@
+name: make-sa
+on:
+  push:
+    branches: [wf-sa]
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: signed
+          fetch-depth: 0
+      - run: |
+          git config user.name "antonadetest"
+          git config user.email "206317552+antonadetest@users.noreply.github.com"
+          git config commit.gpgsign false
+          git checkout -q -B sa1 origin/signed
+          echo "neutral sa1" > sa1.txt
+          git add sa1.txt
+          git commit -q -m "Add sa1.txt"
+          git push -q -f origin sa1
+          git checkout -q -B sa2 sa1
+          echo "neutral sa2" > sa2.txt
+          git add sa2.txt
+          git commit -q -m "Add sa2.txt"
+          git push -q -f origin sa2
+          git log --all --format='%h %an %cn %G? %s' | head -20
